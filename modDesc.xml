@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<modDesc descVersion="116">
+    <author>FS Modding</author>
+    <version>1.2.0.0</version>
+    <title>
+        <en>Auto Harvest</en>
+        <de>Auto-Ernte</de>
+        <fr>Auto-Recolte</fr>
+    </title>
+    <description>
+        <en><![CDATA[Harvests a whole field with one click and puts the crop straight into your silos.
+
+HOW IT WORKS
+Open the map menu and click one of your fields. Under the existing buttons there is a new button: Auto Harvest (directly under Auto Bale when you use that mod too). After you confirm the question "Are you sure?" with Yes (No simply closes the menu), the ripe crop of the field is harvested at once. The grain goes directly into your silos and silo extensions. What does not fit into the silos is sold at the market price.
+
+GRASS
+When the field has grass that is long enough, the mod mows it and lays the grass in windrows on the ground (rows about 9 m apart), the same as a mower. Then you can use Auto Bale to make bales from the windrows. The price is the same: 100 per row.
+
+BUTTON
+The Auto Harvest button only appears when you select your own field that has a ripe crop (cereals, corn for silage ...) or grass that can be mown.
+
+CORN
+On a corn field the mod asks "Make silage?".
+- Yes: the corn is chopped and goes directly into your bunker silo, which is compacted for you. You close (cover) it yourself when you want. What does not fit into the bunker is sold.
+- No: the corn is harvested as grain and goes into your silos like every other crop.
+
+PRICE
+The job costs money: 100 per row. A row is a strip of the field that is 12 m wide, about one pass of a combine. The price is shown in the question and taken from your farm when the job runs. If you do not have enough money, nothing is changed.
+
+- Works on your own land only
+- Only ripe crops are harvested, the rest of the field stays as it is
+- Multiplayer: the farm of the player who clicks gets the crop and pays the price
+
+CONSOLE
+- autoHarvest [farmlandId] [silage]: same as the button, without the questions
+- autoHarvestScan [farmlandId] [silage]: looks at the field and the price, changes nothing
+- autoHarvestPrice [amount]: money per row (default 100)
+- autoHarvestInfo: shows your silos, bunker silos and the chopped corn factor
+
+NOTES
+- Silage needs a bunker silo of your farm that is open for filling. If there is none, nothing is changed and you get a message.
+- The straw is not left on the field. The field is harvested and the stubble stays.]]></en>
+        <de><![CDATA[Erntet ein ganzes Feld mit einem Klick und bringt die Ernte direkt in deine Silos.
+
+SO FUNKTIONIERT ES
+Oeffne das Kartenmenue und klicke auf eines deiner Felder. Unter den bisherigen Buttons gibt es einen neuen Button: Auto-Ernte (direkt unter Auto-Ballen, wenn du diesen Mod auch benutzt). Nach der Rueckfrage "Bist du sicher?" mit Ja (Nein schliesst nur das Menue) wird die reife Frucht des Feldes sofort geerntet. Das Getreide geht direkt in deine Silos und Siloerweiterungen. Was nicht in die Silos passt, wird zum Marktpreis verkauft.
+
+GRAS
+Hat das Feld ausreichend langes Gras, maeht der Mod es und legt das Gras in Schwaden auf den Boden (Reihen etwa 9 m auseinander), wie ein Maeher. Danach kannst du mit Auto-Ballen aus den Schwaden Ballen machen. Der Preis ist gleich: 100 pro Reihe.
+
+BUTTON
+Der Button Auto-Ernte erscheint nur, wenn du dein eigenes Feld mit reifer Frucht (Getreide, Mais fuer Silage ...) oder maehbarem Gras auswaehlst.
+
+MAIS
+Auf einem Maisfeld fragt der Mod "Silage machen?".
+- Ja: Der Mais wird gehaeckselt und geht direkt in dein Fahrsilo, das fuer dich verdichtet wird. Schliessen (abdecken) musst du es selbst, wann du willst. Was nicht ins Fahrsilo passt, wird verkauft.
+- Nein: Der Mais wird als Koerner geerntet und geht wie jede andere Frucht in deine Silos.
+
+PREIS
+Der Auftrag kostet Geld: 100 pro Reihe. Eine Reihe ist ein 12 m breiter Streifen des Feldes, etwa eine Fahrspur eines Maehdreschers. Der Preis steht in der Rueckfrage und wird beim Ausfuehren von deiner Farm abgebucht. Hast du nicht genug Geld, wird nichts veraendert.
+
+- Funktioniert nur auf eigenem Land
+- Nur reife Fruechte werden geerntet, der Rest des Feldes bleibt wie er ist
+- Mehrspieler: Die Farm des Spielers, der klickt, bekommt die Ernte und zahlt den Preis
+
+KONSOLE
+- autoHarvest [farmlandId] [silage]: wie der Button, ohne Rueckfragen
+- autoHarvestScan [farmlandId] [silage]: schaut sich Feld und Preis an, aendert nichts
+- autoHarvestPrice [Betrag]: Geld pro Reihe (Standard 100)
+- autoHarvestInfo: zeigt deine Silos, Fahrsilos und den Faktor fuer gehaeckselten Mais
+
+HINWEISE
+- Fuer Silage brauchst du ein Fahrsilo deiner Farm, das zum Befuellen offen ist. Gibt es keins, wird nichts veraendert und du bekommst eine Meldung.
+- Das Stroh bleibt nicht auf dem Feld liegen. Das Feld wird geerntet und die Stoppeln bleiben.]]></de>
+        <fr><![CDATA[Recolte un champ entier d'un seul clic et envoie la recolte directement dans vos silos.
+
+COMMENT CA MARCHE
+Ouvrez le menu de la carte et cliquez sur l'un de vos champs. Sous les boutons existants il y a un nouveau bouton : Auto-Recolte (directement sous Auto-Balles si vous utilisez aussi ce mod). Apres la question "Etes-vous sur ?" confirmee par Oui (Non ferme simplement le menu), la culture mure du champ est recoltee d'un coup. Le grain va directement dans vos silos et leurs extensions. Ce qui ne rentre pas dans les silos est vendu au prix du marche.
+
+HERBE
+Si le champ a de l'herbe assez haute, le mod la fauche et depose l'herbe en andains sur le sol (rangees espacees d'environ 9 m), comme une faucheuse. Vous pouvez ensuite utiliser Auto-Balles pour faire des balles avec les andains. Le prix est le meme : 100 par rangee.
+
+BOUTON
+Le bouton Auto-Recolte n'apparait que si vous choisissez votre propre champ avec une culture mure (cereales, mais pour l'ensilage ...) ou de l'herbe qui peut etre fauchee.
+
+MAIS
+Sur un champ de mais, le mod demande "Faire de l'ensilage ?".
+- Oui : le mais est hache et va directement dans votre silo couloir, qui est compacte pour vous. Vous le fermez (couvrez) vous-meme quand vous voulez. Ce qui ne rentre pas dans le silo couloir est vendu.
+- Non : le mais est recolte en grain et va dans vos silos comme toutes les autres cultures.
+
+PRIX
+Le travail est payant : 100 par rangee. Une rangee est une bande du champ de 12 m de large, environ un passage de moissonneuse. Le prix est affiche dans la question et preleve sur votre ferme a l'execution. Si vous n'avez pas assez d'argent, rien n'est modifie.
+
+- Fonctionne uniquement sur vos propres terres
+- Seules les cultures mures sont recoltees, le reste du champ ne change pas
+- Multijoueur : la ferme du joueur qui clique recoit la recolte et paie le prix
+
+CONSOLE
+- autoHarvest [farmlandId] [silage] : comme le bouton, sans les questions
+- autoHarvestScan [farmlandId] [silage] : regarde le champ et le prix, ne change rien
+- autoHarvestPrice [montant] : argent par rangee (100 par defaut)
+- autoHarvestInfo : montre vos silos, silos couloirs et le facteur du mais hache
+
+REMARQUES
+- Pour l'ensilage il faut un silo couloir de votre ferme ouvert au remplissage. S'il n'y en a pas, rien n'est modifie et un message s'affiche.
+- La paille ne reste pas sur le champ. Le champ est recolte et le chaume reste.]]></fr>
+    </description>
+    <iconFilename>icon_autoHarvest.dds</iconFilename>
+    <multiplayer supported="true"/>
+    <extraSourceFiles>
+        <sourceFile filename="autoharvest.lua"/>
+    </extraSourceFiles>
+    <l10n>
+        <text name="autoharvest_button">
+            <en>Auto Harvest</en>
+            <de>Auto-Ernte</de>
+            <fr>Auto-Recolte</fr>
+        </text>
+        <text name="autoharvest_confirm">
+            <en>Farmland %s: the ripe crop of the whole field will be harvested at once. Price: %s per row. Are you sure?</en>
+            <de>Parzelle %s: Die reife Frucht des ganzen Feldes wird sofort geerntet. Preis: %s pro Reihe. Bist du sicher?</de>
+            <fr>Parcelle %s : la culture mure de tout le champ sera recoltee d'un coup. Prix : %s par rangee. Etes-vous sur ?</fr>
+        </text>
+        <text name="autoharvest_silageQuestion">
+            <en>Farmland %s has corn. Make silage? Yes: into the bunker silo. No: grain into the silos.</en>
+            <de>Parzelle %s hat Mais. Silage machen? Ja: ins Fahrsilo. Nein: Koerner in die Silos.</de>
+            <fr>La parcelle %s a du mais. Faire de l'ensilage ? Oui : dans le silo couloir. Non : grain dans les silos.</fr>
+        </text>
+        <text name="autoharvest_done">
+            <en>Farmland %s: harvested %d L of %s.</en>
+            <de>Parzelle %s: %d L %s geerntet.</de>
+            <fr>Parcelle %s : %d L de %s recoltes.</fr>
+        </text>
+        <text name="autoharvest_doneSilage">
+            <en>Farmland %s: harvested %d L of %s.</en>
+            <de>Parzelle %s: %d L %s geerntet.</de>
+            <fr>Parcelle %s : %d L de %s recoltes.</fr>
+        </text>
+        <text name="autoharvest_stored">
+            <en>%d L went into your silos.</en>
+            <de>%d L kamen in deine Silos.</de>
+            <fr>%d L sont alles dans vos silos.</fr>
+        </text>
+        <text name="autoharvest_inBunker">
+            <en>%d L of chopped corn went into the bunker silo.</en>
+            <de>%d L gehaeckselter Mais kamen ins Fahrsilo.</de>
+            <fr>%d L de mais hache sont alles dans le silo couloir.</fr>
+        </text>
+        <text name="autoharvest_sold">
+            <en>%d L did not fit and were sold for %s.</en>
+            <de>%d L passten nicht und wurden fuer %s verkauft.</de>
+            <fr>%d L ne rentraient pas et ont ete vendus pour %s.</fr>
+        </text>
+        <text name="autoharvest_cost">
+            <en>Paid %s for %d rows.</en>
+            <de>Bezahlt: %s fuer %d Reihen.</de>
+            <fr>Paye : %s pour %d rangees.</fr>
+        </text>
+        <text name="autoharvest_preview">
+            <en>Farmland %s: %s is ready on %d rows. It would cost %s (preview, nothing changed).</en>
+            <de>Parzelle %s: %s ist auf %d Reihen reif. Es wuerde %s kosten (Vorschau, nichts veraendert).</de>
+            <fr>Parcelle %s : %s est mur sur %d rangees. Cela couterait %s (apercu, rien n'a ete modifie).</fr>
+        </text>
+        <text name="autoharvest_previewSilage">
+            <en>Farmland %s: %s would be made from %d rows. It would cost %s (preview, nothing changed).</en>
+            <de>Parzelle %s: %s wuerde aus %d Reihen entstehen. Es wuerde %s kosten (Vorschau, nichts veraendert).</de>
+            <fr>Parcelle %s : %s serait produit sur %d rangees. Cela couterait %s (apercu, rien n'a ete modifie).</fr>
+        </text>
+        <text name="autoharvest_notOwner">
+            <en>Auto Harvest only works on your own land.</en>
+            <de>Auto-Ernte funktioniert nur auf eigenem Land.</de>
+            <fr>Auto-Recolte ne fonctionne que sur vos propres terres.</fr>
+        </text>
+        <text name="autoharvest_noField">
+            <en>Farmland %s has no field.</en>
+            <de>Parzelle %s hat kein Feld.</de>
+            <fr>La parcelle %s n'a pas de champ.</fr>
+        </text>
+        <text name="autoharvest_noCrop">
+            <en>Farmland %s: there is nothing to harvest.</en>
+            <de>Parzelle %s: Es gibt nichts zu ernten.</de>
+            <fr>Parcelle %s : il n'y a rien a recolter.</fr>
+        </text>
+        <text name="autoharvest_notReady">
+            <en>Farmland %s: the crop is not ripe yet.</en>
+            <de>Parzelle %s: Die Frucht ist noch nicht reif.</de>
+            <fr>Parcelle %s : la culture n'est pas encore mure.</fr>
+        </text>
+        <text name="autoharvest_noMoney">
+            <en>Farmland %s: %s are needed for %d rows and you do not have enough money. Nothing was changed.</en>
+            <de>Parzelle %s: %s werden fuer %d Reihen benoetigt und du hast nicht genug Geld. Nichts wurde veraendert.</de>
+            <fr>Parcelle %s : il faut %s pour %d rangees et vous n'avez pas assez d'argent. Rien n'a ete modifie.</fr>
+        </text>
+        <text name="autoharvest_noBunker">
+            <en>Farmland %s: you have no bunker silo that is open for filling, nothing was changed.</en>
+            <de>Parzelle %s: Du hast kein Fahrsilo, das zum Befuellen offen ist, nichts wurde veraendert.</de>
+            <fr>Parcelle %s : vous n'avez aucun silo couloir ouvert au remplissage, rien n'a ete modifie.</fr>
+        </text>
+        <text name="autoharvest_silageFail">
+            <en>Farmland %s: the bunker silo does not take the silage, nothing was changed.</en>
+            <de>Parzelle %s: Das Fahrsilo nimmt die Silage nicht an, nichts wurde veraendert.</de>
+            <fr>Parcelle %s : le silo couloir n'accepte pas l'ensilage, rien n'a ete modifie.</fr>
+        </text>
+        <text name="autoharvest_nothing">
+            <en>Farmland %s: nothing could be harvested.</en>
+            <de>Parzelle %s: Es konnte nichts geerntet werden.</de>
+            <fr>Parcelle %s : rien n'a pu etre recolte.</fr>
+        </text>
+        <text name="autoharvest_badFarmland">
+            <en>Unknown farmland.</en>
+            <de>Unbekannte Parzelle.</de>
+            <fr>Parcelle inconnue.</fr>
+        </text>
+        <text name="autoharvest_doneMow">
+            <en>Farmland %s: %d L of grass mown into %d windrows.</en>
+            <de>Parzelle %s: %d L Gras gemaeht, in %d Schwaden gelegt.</de>
+            <fr>Parcelle %s : %d L d'herbe fauchee, deposee en %d andains.</fr>
+        </text>
+        <text name="autoharvest_previewMow">
+            <en>Farmland %s: grass ready to mow, %d rows, price %s (preview).</en>
+            <de>Parzelle %s: Gras maehbereit, %d Reihen, Preis %s (Vorschau).</de>
+            <fr>Parcelle %s : herbe prete a faucher, %d rangees, prix %s (apercu).</fr>
+        </text>
+        <text name="autoharvest_paid">
+            <en>Paid %s.</en>
+            <de>Bezahlt: %s.</de>
+            <fr>Paye : %s.</fr>
+        </text>
+        <text name="autoharvest_mowFail">
+            <en>Farmland %s: the ground does not take the grass windrow, nothing was changed.</en>
+            <de>Parzelle %s: Der Boden nimmt die Grasschwade nicht an, nichts wurde veraendert.</de>
+            <fr>Parcelle %s : le sol n'accepte pas l'andain d'herbe, rien n'a ete modifie.</fr>
+        </text>
+    </l10n>
+</modDesc>
