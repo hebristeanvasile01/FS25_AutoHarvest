@@ -154,9 +154,28 @@ end
 -- Crop detection (no changes, also used on the client for the question "Make silage?")
 -- ---------------------------------------------------------------------------
 
+-- true when the mower turns this fruit into a windrow of its own (grass, meadow, alfalfa, clover ...).
+-- Cereals do not count: the mower leaves straw, the grain is harvested.
+local function isMowedIntoWindrow(fruitTypeIndex)
+    local mgr = g_fruitTypeManager
+    if mgr == nil or mgr.getConverterDataByName == nil or g_fillTypeManager == nil then
+        return false
+    end
+    local ok, data = pcall(mgr.getConverterDataByName, mgr, "MOWER")
+    if not ok or type(data) ~= "table" or data[fruitTypeIndex] == nil then
+        return false
+    end
+    local fillTypeIndex = data[fruitTypeIndex].fillTypeIndex
+    if fillTypeIndex == nil then
+        return false
+    end
+    local name = g_fillTypeManager:getFillTypeNameByIndex(fillTypeIndex)
+    return name ~= nil and string.find(string.upper(name), "WINDROW", 1, true) ~= nil
+end
+
 local function isExcludedFruit(fruitTypeIndex)
-    -- grass is mown, not harvested
-    return fruitTypeIndex == FruitType.GRASS or fruitTypeIndex == FruitType.MEADOW
+    -- grass, meadow, alfalfa and the like are mown, not harvested
+    return fruitTypeIndex == FruitType.GRASS or fruitTypeIndex == FruitType.MEADOW or isMowedIntoWindrow(fruitTypeIndex)
 end
 
 function AutoHarvest.isHarvestable(fruitTypeIndex, growthState, forage)
@@ -622,9 +641,16 @@ function AutoHarvest.getBunkers(farmId)
     local open = {}
     for _, bunker in ipairs(bunkers) do
         if bunker.state == BunkerSilo.STATE_FILL then
+            if bunker.updateFillLevel ~= nil then
+                pcall(bunker.updateFillLevel, bunker)
+            end
             open[#open + 1] = bunker
         end
     end
+    -- the emptiest bunker first: when one is full, the next empty one is used
+    table.sort(open, function(p, q)
+        return (p.fillLevel or 0) < (q.fillLevel or 0)
+    end)
     return open
 end
 
@@ -886,16 +912,104 @@ end
 -- Main job (runs on the server)
 -- ---------------------------------------------------------------------------
 
+-- grass, alfalfa, clover as silage: cut it and put the cut crop straight into the bunker silo (like a forage wagon)
+function AutoHarvest.runMowSilage(result, farmlandId, farmId, pts, found, fillType, factor)
+    local S = AutoHarvest.STATUS
+    local fruit = found.fruit
+    local bunkers = AutoHarvest.getBunkers(farmId)
+    if #bunkers == 0 then
+        result.status = S.NO_BUNKER
+        return result
+    end
+    if result.dryRun then
+        return result
+    end
+    if not AutoHarvest.canPay(farmId, result.cost) then
+        result.status = S.NO_MONEY
+        return result
+    end
+    -- the bunker silo takes grass windrows and chaff, but not every windrow type (alfalfa, for example): the types are tried one after the other
+    local candidates = { fillType }
+    for _, other in ipairs({ FillType.GRASS_WINDROW, FillType.CHAFF }) do
+        if other ~= nil and other ~= fillType then
+            candidates[#candidates + 1] = other
+        end
+    end
+    local usable, probed = {}, 0
+    for _, candidate in ipairs(candidates) do
+        for _, bunker in ipairs(bunkers) do
+            local dropped = AutoHarvest.probeBunker(bunker, candidate)
+            if dropped > 0 then
+                probed = dropped
+                usable[1] = bunker
+                fillType = candidate
+                result.fillType = candidate
+                break
+            end
+        end
+        if #usable > 0 then
+            break
+        end
+    end
+    if #usable == 0 then
+        result.status = S.SILAGE_FAIL
+        return result
+    end
+    for _, bunker in ipairs(bunkers) do
+        if bunker ~= usable[1] then
+            usable[#usable + 1] = bunker
+        end
+    end
+
+    AutoHarvest.charge(farmId, result.cost)
+    local areaSum, multiplierSum = AutoHarvest.cutField(farmlandId, pts, fruit, false, true)
+    local liters = 0
+    if g_fruitTypeManager.getFruitTypeAreaLiters ~= nil then
+        liters = (g_fruitTypeManager:getFruitTypeAreaLiters(fruit, multiplierSum, true) or 0) * factor
+    end
+    result.liters = math.floor(liters)
+    if liters <= 0 or areaSum <= 0 then
+        result.status = S.NOTHING
+        return result
+    end
+    local remaining = math.max(liters - probed, 0)
+    local placed = probed
+    for _, bunker in ipairs(usable) do
+        if remaining <= 0.5 then
+            break
+        end
+        local part = AutoHarvest.fillBunker(bunker, remaining, fillType)
+        remaining = remaining - part
+        placed = placed + part
+        AutoHarvest.pendingBunkers[#AutoHarvest.pendingBunkers + 1] = { bunker = bunker, timer = AutoHarvest.FINISH_DELAY }
+    end
+    local known = false
+    for _, entry in ipairs(AutoHarvest.pendingBunkers) do
+        known = known or entry.bunker == usable[1]
+    end
+    if not known then
+        AutoHarvest.pendingBunkers[#AutoHarvest.pendingBunkers + 1] = { bunker = usable[1], timer = AutoHarvest.FINISH_DELAY }
+    end
+    result.stored = math.floor(placed)
+    result.sold = 0
+    AutoHarvest.totalJobs = (AutoHarvest.totalJobs or 0) + 1
+    return result
+end
+
 -- grass: cut it and lay the windrows on the ground (the same as a mower)
-function AutoHarvest.runMow(result, farmlandId, farmId, pts, found)
+function AutoHarvest.runMow(result, farmlandId, farmId, pts, found, silage)
     local S = AutoHarvest.STATUS
     local fruit = found.fruit
     local fillType, factor = AutoHarvest.getMowConversion(fruit)
-    result.mowed = true
+    result.mowed = silage ~= true
+    result.silage = silage == true
     result.fillType = fillType
     result.rows = found.rows
     result.cost = found.rows * AutoHarvest.pricePerRow
 
+    if silage == true then
+        return AutoHarvest.runMowSilage(result, farmlandId, farmId, pts, found, fillType, factor)
+    end
     if result.dryRun then
         return result
     end
@@ -935,6 +1049,35 @@ function AutoHarvest.runMow(result, farmlandId, farmId, pts, found)
     return result
 end
 
+-- cereals: the combine leaves the straw in windrows, so does the harvest (best effort, never stops the harvest)
+function AutoHarvest.layStraw(farmlandId, pts, desc, areaSum)
+    if desc == nil or not desc.hasWindrow or desc.windrowFillType == nil then
+        return 0
+    end
+    local strawType = desc.windrowFillType.index
+    local name = tostring(desc.windrowFillType.name or "")
+    if strawType == nil or not string.find(string.upper(name), "STRAW", 1, true) then
+        return 0
+    end
+    local perSqm = desc.windrowLiterPerSqm or 0
+    local liters = perSqm * (areaSum or 0)
+    if liters <= 1 then
+        return 0
+    end
+    local pieces = AutoHarvest.planWindrows(farmlandId, pts)
+    if #pieces == 0 then
+        return 0
+    end
+    local probed = AutoHarvest.probeWindrow(pieces, strawType)
+    if probed <= 0 then
+        logWarning(string.format("the ground did not take the straw windrow (fill type %s, %d pieces)", tostring(strawType), #pieces))
+        return 0
+    end
+    local placed = AutoHarvest.layWindrows(pieces, liters, strawType, probed)
+    logInfo(string.format("straw windrow laid: %d of %d litres", math.floor(placed), math.floor(liters)))
+    return placed
+end
+
 function AutoHarvest.run(farmlandId, farmId, silage, dryRun)
     local S = AutoHarvest.STATUS
     local result = {
@@ -959,9 +1102,10 @@ function AutoHarvest.run(farmlandId, farmId, silage, dryRun)
 
     -- corn is cut earlier for silage, so the crop is looked for with the forage growth states
     local wantSilage = silage == true
+    local mowSilage = wantSilage
     local found = AutoHarvest.detect(farmlandId, pts, wantSilage)
     if found ~= nil and wantSilage and (found.fruit == nil or not AutoHarvest.isCorn(found.fruit)) then
-        -- silage only exists for corn: everything else is harvested normally
+        -- silage from the harvester only exists for corn: grass and alfalfa go to the bunker as cut crop, the rest is harvested normally
         wantSilage = false
         found = AutoHarvest.detect(farmlandId, pts, false)
     end
@@ -973,7 +1117,7 @@ function AutoHarvest.run(farmlandId, farmId, silage, dryRun)
         -- no crop to harvest: is there grass to mow?
         local grass = AutoHarvest.detect(farmlandId, pts, false, nil, true)
         if grass ~= nil and grass.fruit ~= nil then
-            return AutoHarvest.runMow(result, farmlandId, farmId, pts, grass)
+            return AutoHarvest.runMow(result, farmlandId, farmId, pts, grass, mowSilage)
         end
         result.status = (found.growing > 0 or (grass ~= nil and grass.growing > 0)) and S.NOT_READY or S.NO_CROP
         return result
@@ -1033,6 +1177,12 @@ function AutoHarvest.run(farmlandId, farmId, silage, dryRun)
 
     AutoHarvest.charge(farmId, result.cost)
     local areaSum, multiplierSum = AutoHarvest.cutField(farmlandId, pts, fruit, wantSilage)
+    if not wantSilage then
+        local okStraw, errStraw = pcall(AutoHarvest.layStraw, farmlandId, pts, desc, areaSum)
+        if not okStraw then
+            logWarning("straw: " .. tostring(errStraw))
+        end
+    end
     local liters = AutoHarvest.getLiters(fruit, multiplierSum) * factor
     result.liters = math.floor(liters)
     if liters <= 0 or areaSum <= 0 then
@@ -1110,7 +1260,8 @@ function AutoHarvest.formatResult(r)
         elseif r.stored > 0 then
             text = text .. " " .. string.format(getText("autoharvest_stored"), r.stored)
         end
-        if r.sold > 0 then
+        -- a small rest that did not fit into the bunker silo is not worth a remark
+        if r.sold > 0 and not (r.silage and r.sold < 1000) then
             text = text .. " " .. string.format(getText("autoharvest_sold"), r.sold, formatMoney(r.income))
         end
         if r.cost > 0 then
@@ -1315,7 +1466,7 @@ function AutoHarvest.onLoadMapFinished(self, superFunc)
     if actions.AUTO_HARVEST == nil then
         if actions.AUTO_BALE ~= nil then
             -- Auto Bale is installed: the Auto Harvest button sits directly under the Auto Bale button
-            local id = actions.AUTO_BALE + 1
+            local id = (actions.AUTO_BALE_SELL or actions.AUTO_BALE) + 1
             makeRoomAt(actions, self.contextActions, id)
             actions.AUTO_HARVEST = id
         else
@@ -1407,7 +1558,18 @@ function AutoHarvest.onConfirm(first, second)
         isCorn = ok and found ~= nil and found.fruit ~= nil and AutoHarvest.isCorn(found.fruit)
     end
 
-    if isCorn then
+    -- grass, alfalfa and clover (nothing else to harvest on the field): silage is possible, too
+    local isGrass = false
+    if not isCorn and #pts >= 3 then
+        local okCrop, crop = pcall(AutoHarvest.detect, farmlandId, pts, true, AutoHarvest.SAMPLE_STEP * 3)
+        if okCrop and crop ~= nil and crop.fruit == nil then
+            local okGrass, grass = pcall(AutoHarvest.detect, farmlandId, pts, false, AutoHarvest.SAMPLE_STEP * 3, true)
+            isGrass = okGrass and grass ~= nil and grass.fruit ~= nil
+        end
+    end
+    AutoHarvest.pendingGrassQuestion = isGrass
+
+    if isCorn or isGrass then
         -- the first dialog closes after this callback, so the next one opens a moment later
         AutoHarvest.dialogTimer = AutoHarvest.DIALOG_DELAY
         if addModEventListener == nil then
@@ -1426,7 +1588,8 @@ function AutoHarvest.showSilageQuestion()
         return
     end
     if YesNoDialog ~= nil and YesNoDialog.show ~= nil then
-        YesNoDialog.show(AutoHarvest.onSilage, AutoHarvest, string.format(getText("autoharvest_silageQuestion"), tostring(farmlandId)), getText("autoharvest_button"))
+        local key = AutoHarvest.pendingGrassQuestion and "autoharvest_silageQuestionGrass" or "autoharvest_silageQuestion"
+        YesNoDialog.show(AutoHarvest.onSilage, AutoHarvest, string.format(getText(key), tostring(farmlandId)), getText("autoharvest_button"))
     else
         AutoHarvest.onSilage(false)
     end

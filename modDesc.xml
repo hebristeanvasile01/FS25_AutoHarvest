@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <modDesc descVersion="116">
     <author>FS Modding</author>
-    <version>1.2.0.0</version>
+    <version>1.3.0.0</version>
     <title>
         <en>Auto Harvest</en>
         <de>Auto-Ernte</de>
@@ -39,7 +39,14 @@ CONSOLE
 
 NOTES
 - Silage needs a bunker silo of your farm that is open for filling. If there is none, nothing is changed and you get a message.
-- The straw is not left on the field. The field is harvested and the stubble stays.]]></en>
+- The straw is not left on the field. The field is harvested and the stubble stays.
+
+CHANGELOG 1.3.0.0:
+- Alfalfa and clover are mown into windrows instead of being harvested and sold
+- New question for grass, alfalfa and clover: Make silage? Yes puts the cut crop into the bunker silo, No lays windrows (then Auto Bale can make the bales)
+- Silage from alfalfa now works: the bunker silo is tried with grass windrow and chaff when it does not take the alfalfa windrow
+- The emptiest bunker silo is filled first, the rest goes to the next open one
+- A small rest that did not fit into the bunker silo is no longer mentioned in the message]]></en>
         <de><![CDATA[Erntet ein ganzes Feld mit einem Klick und bringt die Ernte direkt in deine Silos.
 
 SO FUNKTIONIERT ES
@@ -71,7 +78,14 @@ KONSOLE
 
 HINWEISE
 - Fuer Silage brauchst du ein Fahrsilo deiner Farm, das zum Befuellen offen ist. Gibt es keins, wird nichts veraendert und du bekommst eine Meldung.
-- Das Stroh bleibt nicht auf dem Feld liegen. Das Feld wird geerntet und die Stoppeln bleiben.]]></de>
+- Das Stroh bleibt nicht auf dem Feld liegen. Das Feld wird geerntet und die Stoppeln bleiben.
+
+CHANGELOG 1.3.0.0:
+- Luzerne und Klee werden zu Schwaden gemaeht, statt geerntet und verkauft
+- Neue Frage bei Gras, Luzerne und Klee: Silage machen? Ja legt das Schnittgut ins Fahrsilo, Nein legt Schwaden (danach kann Auto Bale die Ballen machen)
+- Silage aus Luzerne funktioniert jetzt: das Fahrsilo wird mit Grasschwaden und Haeckselgut probiert, wenn es die Luzerneschwaden nicht annimmt
+- Das leerste Fahrsilo wird zuerst gefuellt, der Rest geht ins naechste offene
+- Ein kleiner Rest, der nicht ins Fahrsilo passte, wird in der Meldung nicht mehr erwaehnt]]></de>
         <fr><![CDATA[Recolte un champ entier d'un seul clic et envoie la recolte directement dans vos silos.
 
 COMMENT CA MARCHE
@@ -103,7 +117,14 @@ CONSOLE
 
 REMARQUES
 - Pour l'ensilage il faut un silo couloir de votre ferme ouvert au remplissage. S'il n'y en a pas, rien n'est modifie et un message s'affiche.
-- La paille ne reste pas sur le champ. Le champ est recolte et le chaume reste.]]></fr>
+- La paille ne reste pas sur le champ. Le champ est recolte et le chaume reste.
+
+CHANGELOG 1.3.0.0:
+- La luzerne et le trefle sont fauches en andains au lieu d'etre recoltes et vendus
+- Nouvelle question pour l'herbe, la luzerne et le trefle : faire de l'ensilage ? Oui met la recolte dans le silo couloir, Non fait des andains (Auto Bale peut ensuite faire les balles)
+- L'ensilage de luzerne fonctionne maintenant : le silo couloir est essaye avec l'andain d'herbe et le hache quand il ne prend pas l'andain de luzerne
+- Le silo couloir le plus vide est rempli en premier, le reste va dans le suivant ouvert
+- Un petit reste qui n'a pas tenu dans le silo couloir n'est plus mentionne dans le message]]></fr>
     </description>
     <iconFilename>icon_autoHarvest.dds</iconFilename>
     <multiplayer supported="true"/>
@@ -125,6 +146,11 @@ REMARQUES
             <en>Farmland %s has corn. Make silage? Yes: into the bunker silo. No: grain into the silos.</en>
             <de>Parzelle %s hat Mais. Silage machen? Ja: ins Fahrsilo. Nein: Koerner in die Silos.</de>
             <fr>La parcelle %s a du mais. Faire de l'ensilage ? Oui : dans le silo couloir. Non : grain dans les silos.</fr>
+        </text>
+        <text name="autoharvest_silageQuestionGrass">
+            <en>Farmland %s has grass or alfalfa. Make silage? Yes: cut crop into the bunker silo. No: windrows, then Auto Bale can make the bales.</en>
+            <de>Parzelle %s hat Gras oder Luzerne. Silage machen? Ja: Schnittgut ins Fahrsilo. Nein: Schwaden, danach kann Auto Bale die Ballen machen.</de>
+            <fr>La parcelle %s a de l'herbe ou de la luzerne. Faire de l'ensilage ? Oui : dans le silo couloir. Non : andains, puis Auto Bale fait les balles.</fr>
         </text>
         <text name="autoharvest_done">
             <en>Farmland %s: harvested %d L of %s.</en>
